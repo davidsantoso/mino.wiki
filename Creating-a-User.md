@@ -38,7 +38,14 @@ Why pass the `public_key` and `nonce` twice? Well, this is the only controller a
 
 For a Javascript client using the [libsodium and libsodium-wrappers](https://github.com/jedisct1/libsodium.js) libraries.
 
-### 1. First, from the users password, generate a master key using scrypt. 
+### 1. First, generate your keys, a nonce, and salt.
+var keyPair = sodium.crypto_box_keypair()
+var publicKey = keyPair.publicKey
+var privateKey = keyPair.privateKey
+var nonce = sodium.randombytes_buf(sodium.crypto_secretbox_NONCEBYTES);
+var salt = sodium.randombytes_buf(sodium.crypto_pwhash_scryptsalsa208sha256_SALTBYTES)
+
+### 2. Next, from the users password, generate a master key using scrypt. 
 
 The masterKey is what will actually be used to encrypt your private key as well as encrypt all of your future account information. Although we could technically use the users password as the masterKey, by running it through the script algorithm we're able to generate a sequence of random letters and numbers which is much harder to figure out than a persons password. But, a user will still be able to get their masterKey as long as they know their password.
 
@@ -47,19 +54,12 @@ The masterKey is what will actually be used to encrypt your private key as well 
 
 masterKey = sodium.crypto_pwhash_scryptsalsa208sha256(
     "secret", // the user's password
-    sodium.randombytes_buf(sodium.crypto_pwhash_scryptsalsa208sha256_SALTBYTES),
+    salt,
     sodium.crypto_pwhash_scryptsalsa208sha256_OPSLIMIT_INTERACTIVE,
     sodium.crypto_pwhash_scryptsalsa208sha256_MEMLIMIT_INTERACTIVE,
     32 // output length in bytes
 )
 ```
-
-### 2. Next generate a nonce.
-
-```js
-nonce = sodium.randombytes_buf(sodium.crypto_secretbox_NONCEBYTES)
-```
-
 
 ### 3. Next you'll want to encrypt your private key.
 
