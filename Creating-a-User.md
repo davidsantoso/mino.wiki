@@ -38,9 +38,9 @@ Why pass the `public_key` and `nonce` twice? Well, this is the only controller a
 
 For a Javascript client using the [libsodium and libsodium-wrappers](https://github.com/jedisct1/libsodium.js) libraries.
 
-### 1. First, from the users password, generate a master key using scrypt to encrypt your private key. 
+### 1. First, from the users password, generate a master key using scrypt. 
 
-_A users password isn't as strong as a random collection of letters and numbers._
+The masterKey is what will actually be used to encrypt your private key as well as encrypt all of your future account information. Although we could technically use the users password as the masterKey, by running it through the script algorithm we're able to generate a sequence of random letters and numbers which is much harder to figure out than a persons password. But, a user will still be able to get their masterKey as long as they know their password.
 
 ```js
 // See http://doc.libsodium.org/password_hashing/README.html for masterKey generation
@@ -54,7 +54,14 @@ masterKey = sodium.crypto_pwhash_scryptsalsa208sha256(
 )
 ```
 
-### 2. Next you'll want to encrypt your private key.
+### 2. Next generate a nonce.
+
+```js
+nonce = sodium.randombytes_buf(sodium.crypto_secretbox_NONCEBYTES)
+```
+
+
+### 3. Next you'll want to encrypt your private key.
 
 ```js
 // See http://doc.libsodium.org/secret-key_cryptography/authenticated_encryption.html for private key encryption
@@ -64,12 +71,6 @@ encryptedPrivateKey = sodium.crypto_secretbox_easy(
     nonce,
     masterKey
 )
-```
-
-### 3. Next generate a nonce.
-
-```js
-nonce = sodium.randombytes_buf(sodium.crypto_secretbox_NONCEBYTES)
 ```
 
 ### 4. Next you'll want to build the payload for the request body. 
