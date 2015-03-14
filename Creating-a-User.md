@@ -39,11 +39,14 @@ Why pass the `public_key` and `nonce` twice? Well, this is the only controller a
 For a Javascript client using the [libsodium and libsodium-wrappers](https://github.com/jedisct1/libsodium.js) libraries.
 
 ### 1. First, generate your keys, a nonce, and salt.
+
+```js
 var keyPair = sodium.crypto_box_keypair()
 var publicKey = keyPair.publicKey
 var privateKey = keyPair.privateKey
-var nonce = sodium.randombytes_buf(sodium.crypto_secretbox_NONCEBYTES);
-var salt = sodium.randombytes_buf(sodium.crypto_pwhash_scryptsalsa208sha256_SALTBYTES)
+var nonce = sodium.randombytes_buf(sodium.crypto_secretbox_NONCEBYTES); // 24 bytes
+var salt = sodium.randombytes_buf(sodium.crypto_pwhash_scryptsalsa208sha256_SALTBYTES) // 32 bytes
+```
 
 ### 2. Next, from the users password, generate a master key using scrypt. 
 
